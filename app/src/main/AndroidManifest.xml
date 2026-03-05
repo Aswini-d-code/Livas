@@ -3,10 +3,12 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <!-- PERMISSIONS SECTION -->
-
-    <!-- *** NEW PERMISSION REQUIRED FOR BOOT RECEIVER *** -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
-
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
@@ -16,13 +18,13 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <uses-permission android:name="android.permission.SEND_SMS" />
+    <uses-permission android:name="android.permission.CALL_PHONE" /> <!-- Added for Emergency Fallback -->
     <uses-permission android:name="android.permission.HIGH_SAMPLING_RATE_SENSORS" />
 
     <!-- HARDWARE FEATURES -->
     <uses-feature android:name="android.hardware.telephony" android:required="false" />
     <uses-feature android:name="android.hardware.location" android:required="false" />
     <uses-feature android:name="android.hardware.location.gps" android:required="false" />
-
 
     <application
         android:name=".MyApplication"
@@ -33,15 +35,10 @@
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
-        android:theme="@style/Theme.Accident_detection"
+        android:theme="@style/Theme.AccidentDetection"
         tools:targetApi="31">
 
         <!-- Activity Declarations -->
-        <receiver
-            android:name=".services.AlertCancelReceiver"
-            android:enabled="true"
-            android:exported="false" />
-
         <activity
             android:name=".SplashActivity"
             android:exported="true">
@@ -58,18 +55,29 @@
         <activity android:name=".SettingsActivity" android:exported="false" />
         <activity android:name=".EmergencyContactActivity" android:exported="false" />
 
+        <!-- Added Missing Emergency Countdown Activity -->
+        <activity
+            android:name=".EmergencyCountdownActivity"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:showWhenLocked="true"
+            android:turnScreenOn="true" />
 
-        <!-- *** NEW RECEIVER DECLARATION *** -->
+        <!-- Receiver Declarations -->
+        <receiver
+            android:name=".services.AlertCancelReceiver"
+            android:enabled="true"
+            android:exported="false" />
+
         <receiver
             android:name=".BootCompletedReceiver"
             android:enabled="true"
             android:exported="true">
             <intent-filter>
-                <!-- This is the system event the receiver listens for -->
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.QUICKBOOT_POWERON" />
             </intent-filter>
         </receiver>
-
 
         <!-- Service Declarations -->
         <service
@@ -82,17 +90,18 @@
 
         <service
             android:name=".LocationService"
-            android:foregroundServiceType="location" />
+            android:foregroundServiceType="location"
+            android:enabled="true"
+            android:exported="false" />
 
         <service
-            android:name=".services.AccidentDetectionService"
+            android:name=".services.EmergencyCountdownActivity"
             android:exported="false"
             android:foregroundServiceType="location|specialUse">
             <property
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-                android:value="Your app&apos;s safety feature for detecting car crashes and alerting emergency contacts." />
+                android:value="Emergency accident detection and automated contact alerting for user safety." />
         </service>
 
     </application>
-
 </manifest>

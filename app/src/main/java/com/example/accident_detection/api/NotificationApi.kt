@@ -1,13 +1,13 @@
 package com.example.accident_detection.api
 
-
 import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.POST
 import retrofit2.http.Path
 
 /**
- * This data class represents the JSON body for the /accident request.
+ * Data class for the accident request.
+ * Designed for both Online (API) and Offline (Room Database) storage.
  */
 data class AccidentRequestBody(
     val userId: String,
@@ -19,8 +19,8 @@ data class AccidentRequestBody(
 interface NotificationApi {
 
     /**
-     * MODIFIED: This function now sends the accident data in the request body
-     * to match the updated Python server, fixing the 422 error.
+     * Sends the accident data to the Python server.
+     * Note: If offline, the NetworkModule Interceptor will handle the caching.
      */
     @POST("accident")
     suspend fun reportAccident(
@@ -28,7 +28,8 @@ interface NotificationApi {
     ): Response<AccidentReportResponse>
 
     /**
-     * This function remains unchanged.
+     * Triggers the emergency alerts (SMS/Call logic on server).
+     * Path parameter 'accidentId' is required.
      */
     @POST("trigger_alerts/{accident_id}")
     suspend fun triggerAlerts(

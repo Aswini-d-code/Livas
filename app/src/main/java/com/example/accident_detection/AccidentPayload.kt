@@ -3,9 +3,8 @@ package com.example.accident_detection
 import com.google.gson.annotations.SerializedName
 
 /**
- * This data class represents the JSON payload sent to the backend
- * when an SOS or accident alert is triggered.
- * It MUST match the fields expected by the service.
+ * Updated to support Online/Offline reliability.
+ * Includes timestamp to track exact accident time during delayed sync.
  */
 data class AccidentPayload(
     @SerializedName("userId")
@@ -14,11 +13,12 @@ data class AccidentPayload(
     @SerializedName("name")
     val name: String,
 
-    // FIX: The field is named 'latitude'
     @SerializedName("latitude")
-    val latitude: Double,
+    val latitude: Double?,
 
-    // FIX: The field is named 'longitude'
     @SerializedName("longitude")
-    val longitude: Double
+    val longitude: Double?,
+
+    @SerializedName("timestamp")
+    val timestamp: Long = System.currentTimeMillis()
 )

@@ -1,46 +1,103 @@
 <?xml version="1.0" encoding="utf-8"?>
+
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:padding="20dp"
-    android:gravity="center_horizontal"
-    android:background="#FFFFFF">
+    android:padding="24dp"
+    android:background="#F8F9FA"> <!-- Light Grey Surface -->
 
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="Settings"
-        android:textSize="28sp"
+        android:textAppearance="@style/TextAppearance.Material3.HeadlineLarge"
+        android:textColor="#388E3C"
         android:textStyle="bold"
-        android:textColor="#B71C1C"
         android:layout_marginTop="20dp"
-        android:layout_marginBottom="40dp"/>
+        android:layout_marginBottom="8dp"/>
 
-    <Button
-        android:id="@+id/btnEditContacts"
-        android:layout_width="match_parent"
-        android:layout_height="60dp"
-        android:text="Edit Emergency Contacts"
-        android:backgroundTint="#444444"
-        android:textColor="#FFFFFF"
-        android:layout_marginBottom="15dp"/>
-
-    <Button
-        android:id="@+id/btnLogout"
-        android:layout_width="match_parent"
-        android:layout_height="60dp"
-        android:text="Logout"
-        android:backgroundTint="#B71C1C"
-        android:textColor="#FFFFFF" />
-
+    <!-- User Email Display -->
     <TextView
-        android:id="@+id/btnBack"
+        android:id="@+id/tvUserEmail"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Go Back"
-        android:layout_marginTop="30dp"
-        android:textColor="#757575"
-        android:padding="10dp"/>
+        android:text="user@example.com"
+        android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
+        android:textColor="#79747E"
+        android:layout_marginBottom="40dp"/>
+
+    <com.google.android.material.card.MaterialCardView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:cardBackgroundColor="@android:color/white"
+        app:cardCornerRadius="20dp"
+        app:cardElevation="2dp"
+        app:strokeWidth="0dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="8dp">
+
+            <!-- Edit Contacts Option -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnEditContacts"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="match_parent"
+                android:layout_height="64dp"
+                android:text="Edit Emergency Contacts"
+                android:textColor="#1C1B1F"
+                android:gravity="start|center_vertical"
+                app:icon="@android:drawable/ic_menu_myplaces"
+                app:iconTint="#66BB6A" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginHorizontal="16dp"
+                android:background="#EEEEEE" />
+
+            <!-- Logout Option -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnLogout"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="match_parent"
+                android:layout_height="64dp"
+                android:text="Logout Account"
+                android:textColor="#B71C1C"
+                android:gravity="start|center_vertical"
+                app:icon="@android:drawable/ic_lock_power_off"
+                app:iconTint="#B71C1C" />
+
+        </LinearLayout>
+    </com.google.android.material.card.MaterialCardView>
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnBack"
+        style="@style/Widget.Material3.Button.ElevatedButton"
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:layout_marginTop="32dp"
+        android:text="Back to Dashboard"
+        android:textColor="#66BB6A"
+        app:cornerRadius="16dp" />
+
+    <!-- FIXED: Spacer View with layout_weight="1" pushes the following items to the bottom -->
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:layout_marginBottom="20dp"
+        android:text="App Version 1.0.0"
+        android:textAppearance="@style/TextAppearance.Material3.LabelSmall"
+        android:textColor="#BDBDBD" />
 
 </LinearLayout>

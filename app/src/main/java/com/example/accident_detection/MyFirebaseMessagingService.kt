@@ -6,76 +6,67 @@ import android.content.Context
 import android.os.Build
 import android.util.Log
 import androidx.core.app.NotificationCompat
+import androidx.core.content.ContextCompat
 import com.google.firebase.messaging.FirebaseMessagingService
 import com.google.firebase.messaging.RemoteMessage
 
+/**
+ * Handles incoming push notifications from your Render backend.
+ * Provides the "Online" alert mechanism for family/emergency contacts.
+ */
 class MyFirebaseMessagingService : FirebaseMessagingService() {
 
-    /**
-     * This function is automatically called by the Android system when your app
-     * receives a push notification from your backend.
-     */
     override fun onMessageReceived(remoteMessage: RemoteMessage) {
         super.onMessageReceived(remoteMessage)
 
-        Log.d(TAG, "FCM PUSH NOTIFICATION RECEIVED!")
-        Log.d(TAG, "From: ${remoteMessage.from}")
+        Log.d(TAG, "FCM Alert Received from: ${remoteMessage.from}")
 
-        // Your backend will likely send the notification details in the "data" payload.
-        remoteMessage.data.isNotEmpty().let {
-            val title = remoteMessage.data["title"] ?: "Emergency Alert"
-            val body = remoteMessage.data["body"] ?: "An event has been detected."
+        // 1. Check for 'notification' payload (Standard Firebase)
+        val title = remoteMessage.notification?.title ?:
+        remoteMessage.data["title"] ?: "Emergency Alert"
 
-            Log.d(TAG, "Notification Title: '$title'")
-            Log.d(TAG, "Notification Body: '$body'")
+        val body = remoteMessage.notification?.body ?:
+        remoteMessage.data["body"] ?: "An event has been detected near your location."
 
-            // Call our function to display the notification on the device.
-            sendNotification(title, body)
-        }
+        sendNotification(title, body)
     }
 
-    /**
-     * Creates the notification channel and builds/shows the actual notification.
-     */
     private fun sendNotification(title: String, messageBody: String) {
-        val channelId = "accident_alert_channel" // A unique ID for this channel
-        val notificationId = 101 // A unique ID for this notification
+        val channelId = "accident_alert_channel"
+        val notificationId = 101
 
         val notificationManager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
 
-        // On Android 8.0 (API 26) and higher, you must create a Notification Channel.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val name = "Accident Alerts"
-            val descriptionText = "Urgent notifications for detected accidents"
-            val importance = NotificationManager.IMPORTANCE_HIGH // This makes the notification pop up
+            val importance = NotificationManager.IMPORTANCE_HIGH
             val channel = NotificationChannel(channelId, name, importance).apply {
-                description = descriptionText
+                description = "Urgent notifications for detected accidents"
+                enableLights(true)
+                lightColor = android.graphics.Color.RED
             }
             notificationManager.createNotificationChannel(channel)
         }
 
-        // Build the visual notification
+        // Build the notification with Light Green theme branding
         val notificationBuilder = NotificationCompat.Builder(this, channelId)
-            // === THIS IS THE CORRECTED LINE ===
-            .setSmallIcon(R.drawable.ic_sos)
+            .setSmallIcon(R.drawable.ic_sos) // Ensure this vector exists
             .setContentTitle(title)
             .setContentText(messageBody)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
-            .setAutoCancel(true) // The notification disappears when tapped
+            .setAutoCancel(true)
+            // APPLYING THEME COLOR:
+            .setColor(ContextCompat.getColor(this, R.color.primary_green))
+            .setCategory(NotificationCompat.CATEGORY_ALARM)
 
-        // Show the notification on the device
         notificationManager.notify(notificationId, notificationBuilder.build())
     }
 
-    /**
-     * This is called when a new device token is generated. You need to send this
-     * token to your backend so it knows which device to send notifications to.
-     */
     override fun onNewToken(token: String) {
         super.onNewToken(token)
-        Log.d(TAG, "Refreshed FCM token: $token")
-        // Your team should have a backend endpoint to save this token against the user ID.
-        // sendTokenToServer(token)
+        Log.d(TAG, "New Device FCM Token: $token")
+        // NOTE: You should send this token to your Render backend
+        // via ApiClient.apiService.registerDevice(...) so the server can reach this phone.
     }
 
     companion object {

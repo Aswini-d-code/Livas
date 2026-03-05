@@ -1,20 +1,38 @@
 <resources>
-    <string name="app_name">Accident Detection</string>
-    
-        <!-- ********* ADD THIS LINE MANUALLY ********* -->
-        <string name="default_web_client_id" translatable="false">615183767936-sbcrenuv8qrauese1euvfiavto0d51mc.apps.googleusercontent.com</string>
+    <!-- App & General -->
+    <string name="app_name">Accident Shield</string>
     <string name="settings">Settings</string>
+    <string name="back">Back</string>
+    <string name="save">Save Changes</string>
+
+    <!-- Google Authentication (Crucial for LoginActivity.kt) -->
+    <string name="default_web_client_id" translatable="false">615183767936-sbcrenuv8qrauese1euvfiavto0d51mc.apps.googleusercontent.com</string>
+    <string name="google_sign_in">Continue with Google</string>
+
+    <!-- Authentication UI (For Login/Register) -->
+    <string name="login_title">Welcome Back</string>
+    <string name="register_title">Create Safety Profile</string>
+    <string name="email_hint">Email Address</string>
+    <string name="password_hint">Password</string>
+    <string name="name_hint">Full Name</string>
+    <string name="phone_hint">Your Phone Number</string>
+
+    <!-- Dashboard & Safety (For MainActivity) -->
     <string name="sos">SOS</string>
     <string name="protection_status_icon">Protection status icon</string>
-    <string name="protection_enabled">Protection Enabled</string>
+    <string name="protection_enabled">Accident Detection Active</string>
+    <string name="protection_disabled">Protection Paused</string>
     <string name="add_emergency_contact">Add Emergency Contact</string>
+    <string name="no_contacts_desc">Please add at least one contact to enable automatic emergency alerts.</string>
 
-    <!-- Add this line -->
-    <string name="your_web_client_id" translatable="false">
-        615183767936-sbcrenuv8qrauese1euvfiavto0d51mc.apps.googleusercontent.com
-    </string>
+    <!-- Emergency Countdown -->
+    <string name="accident_detected">ACCIDENT DETECTED!</string>
+    <string name="sending_alerts">Sending alerts to your contacts in...</string>
+    <string name="i_am_safe">I AM SAFE</string>
+    <string name="send_help_now">SEND HELP NOW</string>
 
-        <!-- <string name="app_name">accident_detection</string> -->
-
-    <!-- <string name="app_name">accident_detection</string> -->
+    <!-- Permissions (For PermissionsActivity) -->
+    <string name="permission_title">Guardian Access</string>
+    <string name="permission_desc">To automatically detect accidents and alert your contacts, we need Location and SMS permissions.</string>
+    <string name="grant_permissions">Grant Access</string>
 </resources>

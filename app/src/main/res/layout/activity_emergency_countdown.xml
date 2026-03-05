@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/error_red"
+    android:gravity="center"
+    android:orientation="vertical"
+    android:padding="32dp">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="ACCIDENT DETECTED!"
+        android:textColor="@color/white"
+        android:textSize="28sp"
+        android:layout_marginBottom="8dp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Sending alerts to your contacts in..."
+        android:textColor="#FFCDD2"
+        android:textSize="16sp"
+        android:layout_marginBottom="32dp" />
+
+    <!-- Circular Countdown Container -->
+    <FrameLayout
+        android:layout_width="240dp"
+        android:layout_height="240dp"
+        android:layout_marginBottom="48dp">
+
+        <com.google.android.material.progressindicator.CircularProgressIndicator
+            android:id="@+id/progressBar"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_gravity="center"
+            app:indicatorSize="220dp"
+            app:trackThickness="12dp"
+            app:indicatorColor="@color/white"
+            app:trackColor="#40FFFFFF"
+            android:max="30"
+            android:progress="30" />
+
+        <TextView
+            android:id="@+id/tvTimer"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:text="30"
+            android:textColor="@color/white"
+            android:textSize="80sp"
+            android:textStyle="bold" />
+    </FrameLayout>
+
+    <!-- I AM SAFE Button (Secondary action) -->
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnSafe"
+        style="@style/Widget.Material3.Button.TonalButton"
+        android:layout_width="match_parent"
+        android:layout_height="70dp"
+        android:text="I AM SAFE"
+        android:textColor="@color/error_red"
+        app:backgroundTint="@color/white"
+        app:cornerRadius="20dp"
+        android:layout_marginBottom="16dp"/>
+
+    <!-- HELP NOW Button (Primary action - Missing in your original) -->
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnHelpNow"
+        style="@style/Widget.Material3.Button.TextButton"
+        android:layout_width="match_parent"
+        android:layout_height="60dp"
+        android:text="SEND HELP NOW"
+        android:textColor="@color/white"
+        app:rippleColor="#40FFFFFF" />
+
+</LinearLayout>

@@ -4,9 +4,10 @@ import android.os.Bundle
 import android.util.Log
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+
 import com.example.accident_detection.databinding.ActivityEmergencyContactsBinding
 import com.google.firebase.auth.ktx.auth
-import com.google.firebase.firestore.FieldValue
+import com.google.firebase.firestore.SetOptions
 import com.google.firebase.firestore.ktx.firestore
 import com.google.firebase.ktx.Firebase
 
@@ -15,14 +16,14 @@ class EmergencyContactActivity : AppCompatActivity() {
     private lateinit var binding: ActivityEmergencyContactsBinding
     private val db = Firebase.firestore
     private val auth = Firebase.auth
-    private val TAG = "EmergencyContact" // Tag for logging
+    private val TAG = "EmergencyContact"
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityEmergencyContactsBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        // Load existing contacts as soon as the screen opens
+        // Offline-friendly loading
         loadContactsFromFirestore()
 
         binding.btnSaveContacts.setOnClickListener {
@@ -31,47 +32,31 @@ class EmergencyContactActivity : AppCompatActivity() {
     }
 
     private fun loadContactsFromFirestore() {
-        val currentUser = auth.currentUser
-        if (currentUser == null) {
-            Toast.makeText(this, "You must be logged in.", Toast.LENGTH_SHORT).show()
-            finish() // Close the activity if the user is not logged in
-            return
-        }
+        val currentUser = auth.currentUser ?: return
 
-        // Get the document for the current user
+        // Firestore's cache will handle this if the user is offline
         db.collection("users").document(currentUser.uid)
             .get()
             .addOnSuccessListener { document ->
                 if (document != null && document.exists()) {
-                    // Document found, now get the contacts list
                     val contacts = document.get("emergencyContacts") as? List<Map<String, String>>
-
                     if (!contacts.isNullOrEmpty()) {
-                        // We have contacts, populate the fields
+                        // Populate Primary
+                        val primary = contacts[0]
+                        binding.etContactName1.setText(primary["name"])
+                        binding.etContactPhone1.setText(primary["phone"])
 
-                        // Populate Primary Contact
-                        val primaryContact = contacts[0]
-                        binding.etContactName1.setText(primaryContact["name"])
-                        binding.etContactPhone1.setText(primaryContact["phone"])
-
-                        // Populate Secondary Contact (if it exists)
+                        // Populate Secondary
                         if (contacts.size > 1) {
-                            val secondaryContact = contacts[1]
-                            binding.etContactName2.setText(secondaryContact["name"])
-                            binding.etContactPhone2.setText(secondaryContact["phone"])
+                            val secondary = contacts[1]
+                            binding.etContactName2.setText(secondary["name"])
+                            binding.etContactPhone2.setText(secondary["phone"])
                         }
                     }
                 }
-                // If document doesn't exist or has no contacts, the fields will simply remain empty, which is correct.
-            }
-            .addOnFailureListener { exception ->
-                Toast.makeText(this, "Failed to load contacts: ${exception.message}", Toast.LENGTH_LONG).show()
             }
     }
 
-    // =========================================================================
-    //  MODIFIED: This function now formats phone numbers before saving
-    // =========================================================================
     private fun saveContactsToFirestore() {
         val name1 = binding.etContactName1.text.toString().trim()
         val phone1Raw = binding.etContactPhone1.text.toString().trim()
@@ -79,67 +64,42 @@ class EmergencyContactActivity : AppCompatActivity() {
         val phone2Raw = binding.etContactPhone2.text.toString().trim()
 
         if (name1.isEmpty() || phone1Raw.isEmpty()) {
-            Toast.makeText(this, "Primary contact name and phone are required.", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "Primary contact required.", Toast.LENGTH_SHORT).show()
             return
         }
 
-        val currentUser = auth.currentUser
-        if (currentUser == null) {
-            Toast.makeText(this, "Error: User not logged in.", Toast.LENGTH_SHORT).show()
-            return
-        }
-
-        // --- START OF THE FIX ---
-        // Create a new list to hold the formatted contacts
+        val currentUser = auth.currentUser ?: return
         val contactsList = mutableListOf<Map<String, String>>()
 
-        // Format and add the primary contact
-        val phone1Formatted = formatPhoneNumber(phone1Raw)
-        contactsList.add(mapOf("name" to name1, "phone" to phone1Formatted))
-        Log.d(TAG, "Primary contact formatted: $phone1Raw -> $phone1Formatted")
+        // Primary
+        contactsList.add(mapOf("name" to name1, "phone" to formatPhoneNumber(phone1Raw)))
 
-
-        // Format and add the secondary contact only if both fields are filled
+        // Secondary
         if (name2.isNotEmpty() && phone2Raw.isNotEmpty()) {
-            val phone2Formatted = formatPhoneNumber(phone2Raw)
-            contactsList.add(mapOf("name" to name2, "phone" to phone2Formatted))
-            Log.d(TAG, "Secondary contact formatted: $phone2Raw -> $phone2Formatted")
+            contactsList.add(mapOf("name" to name2, "phone" to formatPhoneNumber(phone2Raw)))
         }
-        // --- END OF THE FIX ---
 
+        val data = mapOf("emergencyContacts" to contactsList)
 
-        val userDocumentUpdate = mapOf(
-            "emergencyContacts" to contactsList
-        )
-
-        // Use .update() instead of .set() to avoid deleting other user fields like "name"
+        // CRITICAL CHANGE: Use Set with Merge instead of Update
+        // This prevents "Document Not Found" errors for new users
         db.collection("users").document(currentUser.uid)
-            .update(userDocumentUpdate)
+            .set(data, SetOptions.merge())
             .addOnSuccessListener {
-                Toast.makeText(this, "Contacts saved successfully!", Toast.LENGTH_SHORT).show()
-                finish() // Go back to the previous screen
+                Toast.makeText(this, "Contacts saved!", Toast.LENGTH_SHORT).show()
+                finish()
             }
             .addOnFailureListener { e ->
-                Toast.makeText(this, "Error saving contacts: ${e.message}", Toast.LENGTH_LONG).show()
+                Toast.makeText(this, "Error: ${e.message}", Toast.LENGTH_LONG).show()
             }
     }
 
-    /**
-     * Helper function to format a phone number to E.164 format for India (+91).
-     * It handles numbers that already have +91, are 10 digits, or are invalid.
-     */
     private fun formatPhoneNumber(phone: String): String {
-        // Remove spaces and dashes first
-        val cleanedPhone = phone.replace(" ", "").replace("-", "")
-
+        val cleaned = phone.replace(Regex("[^0-9+]"), "")
         return when {
-            // Already in correct format
-            cleanedPhone.startsWith("+91") && cleanedPhone.length == 13 -> cleanedPhone
-            // 10-digit number, needs country code
-            cleanedPhone.length == 10 -> "+91$cleanedPhone"
-            // Any other case (e.g., has '0' prefix, is too short/long), return as is
-            // The backend's error handling will catch this if it's invalid for Twilio
-            else -> cleanedPhone
+            cleaned.startsWith("+91") && cleaned.length == 13 -> cleaned
+            cleaned.length == 10 -> "+91$cleaned"
+            else -> cleaned
         }
     }
 }

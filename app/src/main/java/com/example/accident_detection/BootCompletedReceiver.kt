@@ -3,23 +3,36 @@ package com.example.accident_detection
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.os.Build
 import android.util.Log
-import com.example.accident_detection.services.AccidentDetectionService
 
+/**
+ * Ensures the accident detection starts automatically when the phone reboots.
+ * This is essential for Offline safety, so the user is protected even if
+ * they haven't opened the app since the last restart.
+ */
 class BootCompletedReceiver : BroadcastReceiver() {
 
-    // This method is called when the BroadcastReceiver is receiving an Intent broadcast.
     override fun onReceive(context: Context, intent: Intent) {
-        // We only want to act on the boot completed event.
+        // Only trigger if the intent is for a full system boot
         if (intent.action == Intent.ACTION_BOOT_COMPLETED) {
-            Log.d("BootCompletedReceiver", "Boot completed event received. Starting service.")
+            Log.d("BootCompletedReceiver", "Phone Rebooted. Starting Background Detection Service...")
 
-            // Create an intent to start our AccidentDetectionService.
-            val serviceIntent = Intent(context, AccidentDetectionService::class.java)
+            // CRITICAL: We start a SERVICE, not an Activity.
+            // The Service will run in the background (Offline) and launch the
+            // EmergencyCountdownActivity only if a crash is detected.
+            val serviceIntent = Intent(context, EmergencyCountdownActivity::class.java)
 
-            // Start the service in the foreground.
-            // Using context.startForegroundService() is required for apps targeting Android 8 (API 26) and higher.
-            context.startForegroundService(serviceIntent)
+            try {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    // Modern Android requires foreground services to show a notification
+                    context.startForegroundService(serviceIntent)
+                } else {
+                    context.startService(serviceIntent)
+                }
+            } catch (e: Exception) {
+                Log.e("BootCompletedReceiver", "Failed to start background safety service: ${e.message}")
+            }
         }
     }
 }

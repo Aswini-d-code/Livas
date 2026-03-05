@@ -1,67 +1,91 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:gravity="center"
-    android:padding="30dp"
-    android:background="#FFFFFF">
+    android:background="#F8F9FA"
+    android:padding="32dp">
 
-    <!-- Safety Icon -->
-    <ImageView
-        android:layout_width="100dp"
-        android:layout_height="100dp"
-        android:src="@android:drawable/ic_dialog_info"
-        android:layout_marginBottom="20dp"
-        android:contentDescription="Permission Icon"
-        android:tint="#B71C1C" />
-
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Safety First"
-        android:textSize="26sp"
-        android:textStyle="bold"
-        android:textColor="#212121"/>
-
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Location &amp; SMS Access"
-        android:textSize="18sp"
-        android:layout_marginTop="5dp"
-        android:textColor="#B71C1C"
-        android:textStyle="bold"/>
-
-    <TextView
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="To automatically detect accidents and alert your emergency contacts, this app requires background location and SMS permissions. Your data is only used during emergencies."
         android:gravity="center"
-        android:layout_marginTop="15dp"
-        android:textSize="15sp"
-        android:lineSpacingExtra="4dp"
-        android:textColor="#757575"/>
+        android:orientation="vertical"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
 
-    <!-- Professional Button Styling -->
-    <Button
-        android:id="@+id/btnGrantPermissions"
-        android:layout_width="match_parent"
-        android:layout_height="60dp"
-        android:layout_marginTop="40dp"
-        android:text="GRANT PERMISSIONS"
-        android:textStyle="bold"
-        android:backgroundTint="#B71C1C"
-        android:textColor="#FFFFFF"
-        android:letterSpacing="0.1"/>
+        <!-- Safety Icon (Shield style) -->
+        <ImageView
+            android:layout_width="120dp"
+            android:layout_height="120dp"
+            android:layout_marginBottom="32dp"
+            android:contentDescription="Safety Icon"
+            android:src="@android:drawable/ic_lock_power_off"
+            app:tint="#66BB6A" />
 
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="20dp"
-        android:text="Why do we need this?"
-        android:textSize="13sp"
-        android:textColor="#9E9E9E"
-        android:padding="10dp"/>
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Safety First"
+            android:textAppearance="@style/TextAppearance.Material3.HeadlineLarge"
+            android:textColor="#1C1B1F"
+            android:textStyle="bold" />
 
-</LinearLayout>
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="Guardian Access Required"
+            android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
+            android:textColor="#388E3C"
+            android:textStyle="bold" />
+
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="32dp"
+            app:cardBackgroundColor="@android:color/white"
+            app:cardCornerRadius="24dp"
+            app:cardElevation="2dp"
+            app:strokeColor="#E0E0E0"
+            app:strokeWidth="1dp">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:lineSpacingExtra="6dp"
+                android:padding="24dp"
+                android:text="To automatically detect accidents and alert your emergency contacts, this app requires background location and SMS permissions.\n\nYour data is only used locally for emergency triggers."
+                android:textAlignment="center"
+                android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
+                android:textColor="#49454F" />
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- Professional Material 3 Button -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnGrantPermissions"
+            android:layout_width="match_parent"
+            android:layout_height="64dp"
+            android:layout_marginTop="40dp"
+            android:backgroundTint="#66BB6A"
+            android:text="GRANT PERMISSIONS"
+            android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
+            android:textStyle="bold"
+            app:cornerRadius="16dp"
+            app:elevation="4dp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:background="?attr/selectableItemBackground"
+            android:clickable="true"
+            android:focusable="true"
+            android:padding="12dp"
+            android:text="Why do we need this?"
+            android:textAppearance="@style/TextAppearance.Material3.LabelLarge"
+            android:textColor="#79747E" />
+
+    </LinearLayout>
+
+</androidx.constraintlayout.widget.ConstraintLayout>

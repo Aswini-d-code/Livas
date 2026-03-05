@@ -1,19 +1,20 @@
-<?xml version="1.0" encoding="utf-8"?><!--
-   Sample data extraction rules file; uncomment and customize as necessary.
-   See https://developer.android.com/about/versions/12/backup-restore#xml-changes
-   for details.
--->
+<?xml version="1.0" encoding="utf-8"?>
 <data-extraction-rules>
+    <!-- Cloud Backup (Google Drive) -->
     <cloud-backup>
-        <!-- TODO: Use <include> and <exclude> to control what is backed up.
-        <include .../>
-        <exclude .../>
-        -->
+        <!-- Include Emergency Contacts & Settings -->
+        <include domain="sharedpref" path="."/>
+
+        <!-- Include Firestore Offline Cache (Crucial for Offline logic) -->
+        <include domain="database" path="firestoreBackingStore"/>
+
+        <!-- Security: Do not backup sensitive Google Auth tokens -->
+        <exclude domain="sharedpref" path="com.google.android.gms.signin.xml"/>
     </cloud-backup>
-    <!--
+
+    <!-- Device Transfer (Phone-to-Phone via Cable/Wi-Fi) -->
     <device-transfer>
-        <include .../>
-        <exclude .../>
+        <include domain="sharedpref" path="."/>
+        <include domain="database" path="firestoreBackingStore"/>
     </device-transfer>
-    -->
 </data-extraction-rules>
