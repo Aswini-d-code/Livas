@@ -53,8 +53,34 @@ class LoginActivity : AppCompatActivity() {
             return
         }
 
-        binding.googleSignInButton.setOnClickListener {
+        binding.btnGoogleSignIn.setOnClickListener {
             startSignInFlow()
+        }
+        
+        binding.btnLoginEmail.setOnClickListener {
+            // Email login logic
+            val email = binding.etEmail.text.toString()
+            val password = binding.etPassword.text.toString()
+            if (email.isNotEmpty() && password.isNotEmpty()) {
+                auth.signInWithEmailAndPassword(email, password)
+                    .addOnCompleteListener(this) { task ->
+                        if (task.isSuccessful) {
+                            navigateToPermissions()
+                        } else {
+                            Toast.makeText(this, "Login Failed: ${task.exception?.message}", Toast.LENGTH_SHORT).show()
+                        }
+                    }
+            } else {
+                Toast.makeText(this, "Please enter email and password", Toast.LENGTH_SHORT).show()
+            }
+        }
+
+        binding.btnPhoneSignIn.setOnClickListener {
+            startActivity(Intent(this, RegisterActivity::class.java))
+        }
+
+        binding.tvSignUp.setOnClickListener {
+            startActivity(Intent(this, RegisterActivity::class.java))
         }
     }
 

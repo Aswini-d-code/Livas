@@ -2,18 +2,16 @@ package com.example.accident_detection
 
 import android.content.Intent
 import android.os.Bundle
-import android.view.View
 import androidx.appcompat.app.AppCompatActivity
-
 import com.example.accident_detection.databinding.ActivitySettingsBinding
 import com.google.firebase.auth.ktx.auth
 import com.google.firebase.ktx.Firebase
 
 /**
- * Settings Screen: Part of the Light Green / White theme.
+ * Settings Screen: Professional Light Theme (Green, Silver, White).
  * Handles Profile management and Logout.
  */
-class SettingsActivity : AppCompatActivity(), View.OnClickListener {
+class SettingsActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivitySettingsBinding
 
@@ -22,35 +20,34 @@ class SettingsActivity : AppCompatActivity(), View.OnClickListener {
         binding = ActivitySettingsBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        // Set the click listeners
-        binding.btnEditContacts.setOnClickListener(this)
-        binding.btnLogout.setOnClickListener(this)
-        binding.btnBack.setOnClickListener(this)
+        setupToolbar()
+        setupClickListeners()
 
-        // Optional: Display current user email for a professional look
+        // Display current user email
         val user = Firebase.auth.currentUser
         binding.tvUserEmail.text = user?.email ?: "Guest User"
     }
 
-    override fun onClick(v: View?) {
-        when (v?.id) {
-            R.id.btnEditContacts -> {
-                startActivity(Intent(this, EmergencyContactActivity::class.java))
-            }
-            R.id.btnLogout -> {
-                // Sign out
-                Firebase.auth.signOut()
+    private fun setupToolbar() {
+        setSupportActionBar(binding.toolbarSettings)
+        supportActionBar?.setDisplayHomeAsUpEnabled(true)
+        binding.toolbarSettings.setNavigationOnClickListener {
+            finish()
+        }
+    }
 
-                // Clear task stack so user cannot go "back" into the app after logout
-                val intent = Intent(this, LoginActivity::class.java)
-                intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
-                startActivity(intent)
-                finish()
-            }
-            R.id.btnBack -> {
-                // Returns to MainActivity
-                finish()
-            }
+    private fun setupClickListeners() {
+        // Updated to use the correct ID from activity_settings.xml
+        binding.btnAddContact.setOnClickListener {
+            startActivity(Intent(this, EmergencyContactActivity::class.java))
+        }
+
+        binding.btnLogout.setOnClickListener {
+            Firebase.auth.signOut()
+            val intent = Intent(this, LoginActivity::class.java)
+            intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+            startActivity(intent)
+            finish()
         }
     }
 }

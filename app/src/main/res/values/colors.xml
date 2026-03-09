@@ -1,35 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Primary Branding: Guardian Green (Light & Professional) -->
-    <color name="primary_green">#81C784</color>
-    <color name="primary_dark_green">#388E3C</color>
-    <color name="primary_light_green">#C8E6C9</color>
-    <color name="primary_container">#E8F5E9</color>
-    <color name="on_primary_container">#002107</color>
-
-    <!-- State Colors: (Crucial for fixing Invisible Fields) -->
-    <color name="focused_green">#66BB6A</color>
-    <color name="unfocused_outline">#BDBDBD</color>
-
-    <!-- Surfaces & Backgrounds (The White/Grey Theme) -->
+    <!-- Livas Light Theme: Green, Silver & White -->
+    <color name="primary_green">#4CAF50</color>
+    <color name="primary_dark_green">#2E7D32</color>
+    <color name="primary_light_green">#E8F5E9</color>
+    <color name="primary_container">#F1F8E9</color>
+    
+    <color name="secondary_silver">#CFD8DC</color>
+    <color name="silver_light">#F5F7F7</color>
+    
     <color name="white">#FFFFFF</color>
-    <color name="background_white">#FFFFFF</color>
-    <color name="surface_gray">#F5F5F5</color>
-    <color name="surface_light_gray">#F8F9FA</color>
-    <color name="outline_gray">#E0E0E0</color>
-    <color name="outline_medium">#79747E</color>
-
-    <!-- Text Colors (Material 3 Standards) -->
-    <color name="text_black">#1C1B1F</color>
-    <color name="text_gray">#49454F</color>
-    <color name="text_light_gray">#9E9E9E</color>
-
-    <!-- Functional States -->
-    <color name="error_red">#B3261E</color>
-    <color name="error_red_bright">#D32F2F</color>
-    <color name="warning_orange">#FB8C00</color>
     <color name="black">#000000</color>
-
-    <!-- SOS Pulse Colors -->
-    <color name="sos_red_pulse">#40B3261E</color>
+    <color name="background_white">#FFFFFF</color>
+    <color name="background_light">#F9FBF9</color>
+    <color name="card_bg">#FFFFFF</color>
+    
+    <!-- Text Colors -->
+    <color name="text_primary">#2E7D32</color>
+    <color name="text_secondary">#78909C</color>
+    <color name="text_black">#333333</color>
+    <color name="dark_gray">#455A64</color>
+    
+    <!-- UI Elements -->
+    <color name="outline_gray">#ECEFF1</color>
+    
+    <!-- Status Colors -->
+    <color name="error_red">#E57373</color>
+    <color name="safety_high">#4CAF50</color>
 </resources>

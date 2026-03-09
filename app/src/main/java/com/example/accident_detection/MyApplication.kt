@@ -1,6 +1,7 @@
 package com.example.accident_detection
 
 import android.app.Application
+import android.util.Log
 import com.google.firebase.FirebaseApp
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.FirebaseFirestoreSettings
@@ -13,14 +14,17 @@ class MyApplication : Application() {
     override fun onCreate() {
         super.onCreate()
 
-        // 1. Initialize Firebase
-        FirebaseApp.initializeApp(this)
+        try {
+            // 1. Initialize Firebase
+            FirebaseApp.initializeApp(this)
 
-        // 2. Enable Offline Persistence for Firestore
-        // This allows the app to fetch emergency contacts even without internet.
-        val settings = FirebaseFirestoreSettings.Builder()
-            .setPersistenceEnabled(true)
-            .build()
-        FirebaseFirestore.getInstance().firestoreSettings = settings
+            // 2. Enable Offline Persistence for Firestore
+            val settings = FirebaseFirestoreSettings.Builder()
+                .setPersistenceEnabled(true)
+                .build()
+            FirebaseFirestore.getInstance().firestoreSettings = settings
+        } catch (e: Exception) {
+            Log.e("MyApplication", "Firebase Initialization Failed: ${e.message}")
+        }
     }
 }

@@ -1,0 +1,42 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="200dp"
+    android:height="200dp"
+    android:viewportWidth="100"
+    android:viewportHeight="100">
+
+    <!-- 1. The Shield (Metallic Silver Border) -->
+    <path
+        android:pathData="M50,5 L15,20 V50 C15,75 50,95 50,95 C50,95 85,75 85,50 V20 L50,5 Z"
+        android:strokeWidth="3"
+        android:strokeColor="#C0C0C0" /> <!-- Silver -->
+
+    <!-- 2. The Shield Inner (Green Gradient) -->
+    <path
+        android:pathData="M50,8 L18,22 V50 C18,72 50,90 50,90 C50,90 82,72 82,50 V22 L50,8Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:centerX="50"
+                android:centerY="50"
+                android:gradientRadius="40"
+                android:type="radial">
+                <item android:color="#66BB6A" android:offset="0" /> <!-- Neon Green -->
+                <item android:color="#2E7D32" android:offset="1" /> <!-- Deep Green -->
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- 3. Road / Location Pin Hybrid -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M50,30 C43,30 38,35 38,42 C38,50 50,65 50,65 C50,65 62,50 62,42 C62,35 57,30 50,30 Z M50,45 C48,45 47,43 47,42 C47,40 48,39 50,39 C51,39 53,40 53,42 C53,43 51,45 50,45 Z" />
+    
+    <!-- 4. Heartbeat / Alert Line (Silver) -->
+    <path
+        android:pathData="M25,70 L40,70 L45,60 L50,80 L55,70 L75,70"
+        android:strokeWidth="1.5"
+        android:strokeColor="#E0E0E0"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+
+</vector>

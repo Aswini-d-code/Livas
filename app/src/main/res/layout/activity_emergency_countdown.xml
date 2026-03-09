@@ -1,79 +1,118 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/error_red"
-    android:gravity="center"
-    android:orientation="vertical"
-    android:padding="32dp">
+    android:background="@color/primary_dark_green">
+
+    <!-- Metallic Silver Header -->
+    <View
+        android:id="@+id/headerGradient"
+        android:layout_width="match_parent"
+        android:layout_height="200dp"
+        android:background="@drawable/silver_gradient_top"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <ImageView
+        android:id="@+id/ivAlertIcon"
+        android:layout_width="80dp"
+        android:layout_height="80dp"
+        android:layout_marginTop="40dp"
+        android:src="@drawable/ic_livas_logo"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
 
     <TextView
+        android:id="@+id/tvAlertTitle"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="ACCIDENT DETECTED!"
+        android:layout_marginTop="16dp"
+        android:text="LIVAS ACCIDENT DETECTION"
         android:textColor="@color/white"
-        android:textSize="28sp"
-        android:layout_marginBottom="8dp"
-        android:textStyle="bold" />
+        android:textSize="20sp"
+        android:textStyle="bold"
+        android:letterSpacing="0.1"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/ivAlertIcon" />
 
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Sending alerts to your contacts in..."
-        android:textColor="#FFCDD2"
-        android:textSize="16sp"
-        android:layout_marginBottom="32dp" />
-
-    <!-- Circular Countdown Container -->
+    <!-- Circular Countdown with Pulse -->
     <FrameLayout
-        android:layout_width="240dp"
-        android:layout_height="240dp"
-        android:layout_marginBottom="48dp">
+        android:id="@+id/countdownContainer"
+        android:layout_width="280dp"
+        android:layout_height="280dp"
+        app:layout_constraintBottom_toTopOf="@+id/btnSafe"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/tvAlertTitle">
 
         <com.google.android.material.progressindicator.CircularProgressIndicator
             android:id="@+id/progressBar"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:layout_gravity="center"
-            app:indicatorSize="220dp"
-            app:trackThickness="12dp"
-            app:indicatorColor="@color/white"
-            app:trackColor="#40FFFFFF"
+            app:indicatorSize="260dp"
+            app:trackThickness="16dp"
+            app:indicatorColor="@color/secondary_silver"
+            app:trackColor="#33FFFFFF"
             android:max="30"
             android:progress="30" />
 
-        <TextView
-            android:id="@+id/tvTimer"
+        <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center"
-            android:text="30"
-            android:textColor="@color/white"
-            android:textSize="80sp"
-            android:textStyle="bold" />
+            android:gravity="center"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/tvTimer"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="30"
+                android:textColor="@color/white"
+                android:textSize="90sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="SECONDS"
+                android:textColor="@color/secondary_silver"
+                android:textSize="14sp"
+                android:letterSpacing="0.3"/>
+        </LinearLayout>
     </FrameLayout>
 
-    <!-- I AM SAFE Button (Secondary action) -->
+    <!-- Metallic Silver Action Buttons -->
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnSafe"
-        style="@style/Widget.Material3.Button.TonalButton"
         android:layout_width="match_parent"
         android:layout_height="70dp"
-        android:text="I AM SAFE"
-        android:textColor="@color/error_red"
+        android:layout_marginHorizontal="32dp"
+        android:layout_marginBottom="16dp"
+        android:text="I AM SAFE (CANCEL)"
+        android:textColor="@color/primary_dark_green"
+        android:textSize="18sp"
+        android:textStyle="bold"
         app:backgroundTint="@color/white"
-        app:cornerRadius="20dp"
-        android:layout_marginBottom="16dp"/>
+        app:cornerRadius="16dp"
+        app:layout_constraintBottom_toTopOf="@+id/btnHelpNow" />
 
-    <!-- HELP NOW Button (Primary action - Missing in your original) -->
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnHelpNow"
-        style="@style/Widget.Material3.Button.TextButton"
+        style="@style/Widget.Material3.Button.OutlinedButton"
         android:layout_width="match_parent"
-        android:layout_height="60dp"
+        android:layout_height="70dp"
+        android:layout_marginHorizontal="32dp"
+        android:layout_marginBottom="48dp"
         android:text="SEND HELP NOW"
         android:textColor="@color/white"
-        app:rippleColor="#40FFFFFF" />
+        android:textSize="18sp"
+        app:strokeColor="@color/secondary_silver"
+        app:strokeWidth="2dp"
+        app:cornerRadius="16dp"
+        app:layout_constraintBottom_toBottomOf="parent" />
 
-</LinearLayout>
+</androidx.constraintlayout.widget.ConstraintLayout>

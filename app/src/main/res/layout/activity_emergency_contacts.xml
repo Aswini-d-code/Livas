@@ -1,28 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.coordinatorlayout.widget.CoordinatorLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F5F5F5"> <!-- Light Grey Background -->
+    android:background="@color/primary_dark_green">
 
     <com.google.android.material.appbar.AppBarLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@android:color/white">
+        android:background="@android:color/transparent"
+        app:elevation="0dp">
 
-        <com.google.android.material.appbar.MaterialToolbar
-            android:id="@+id/toolbar"
+        <androidx.appcompat.widget.Toolbar
             android:layout_width="match_parent"
             android:layout_height="?attr/actionBarSize"
             app:title="Emergency Contacts"
-            app:titleCentered="true"
-            app:titleTextColor="#388E3C" /> <!-- Dark Green Text -->
+            app:titleTextColor="@color/secondary_silver" />
     </com.google.android.material.appbar.AppBarLayout>
 
     <androidx.core.widget.NestedScrollView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:background="@drawable/silver_gradient_top"
         app:layout_behavior="@string/appbar_scrolling_view_behavior">
 
         <LinearLayout
@@ -31,23 +30,13 @@
             android:orientation="vertical"
             android:padding="20dp">
 
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="16dp"
-                android:text="Who should we alert in case of an accident?"
-                android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
-                android:textColor="#49454F" />
-
             <!-- Primary Contact Card -->
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                app:cardBackgroundColor="@android:color/white"
-                app:cardCornerRadius="24dp"
-                app:cardElevation="2dp"
-                app:strokeWidth="1dp"
-                app:strokeColor="#66BB6A"> <!-- Light Green Border -->
+                app:cardCornerRadius="20dp"
+                app:cardElevation="6dp"
+                android:layout_marginBottom="20dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -58,25 +47,24 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginBottom="12dp"
-                        android:text="Primary Contact"
-                        android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
-                        android:textColor="#388E3C"
-                        android:textStyle="bold" />
+                        android:text="PRIMARY CONTACT"
+                        android:textColor="@color/primary_green"
+                        android:textSize="12sp"
+                        android:textStyle="bold"
+                        android:letterSpacing="0.1" />
 
                     <com.google.android.material.textfield.TextInputLayout
                         style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:hint="Full Name"
-                        app:boxStrokeColor="#66BB6A"
-                        app:hintTextColor="#66BB6A"
-                        app:startIconDrawable="@android:drawable/ic_menu_myplaces">
+                        android:layout_marginTop="12dp"
+                        app:hintTextColor="@color/primary_green">
 
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/etContactName1"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
+                            android:hint="Full Name"
                             android:inputType="textPersonName" />
                     </com.google.android.material.textfield.TextInputLayout>
 
@@ -84,19 +72,16 @@
                         style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp"
-                        android:hint="Phone Number"
-                        app:boxStrokeColor="#66BB6A"
-                        app:hintTextColor="#66BB6A"
-                        app:startIconDrawable="@android:drawable/ic_menu_call">
+                        android:layout_marginTop="8dp"
+                        app:hintTextColor="@color/primary_green">
 
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/etContactPhone1"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
+                            android:hint="Phone (e.g. +91...)"
                             android:inputType="phone" />
                     </com.google.android.material.textfield.TextInputLayout>
-
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
@@ -104,12 +89,9 @@
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                app:cardBackgroundColor="@android:color/white"
-                app:cardCornerRadius="24dp"
-                app:cardElevation="2dp"
-                app:strokeWidth="1dp"
-                app:strokeColor="#79747E">
+                app:cardCornerRadius="20dp"
+                app:cardElevation="4dp"
+                android:layout_marginBottom="32dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -120,38 +102,36 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginBottom="12dp"
-                        android:text="Secondary Contact (Optional)"
-                        android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
-                        android:textColor="#49454F" />
+                        android:text="SECONDARY CONTACT"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
 
                     <com.google.android.material.textfield.TextInputLayout
                         style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:hint="Full Name">
+                        android:layout_marginTop="12dp">
 
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/etContactName2"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:inputType="textPersonName" />
+                            android:hint="Full Name" />
                     </com.google.android.material.textfield.TextInputLayout>
 
                     <com.google.android.material.textfield.TextInputLayout
                         style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp"
-                        android:hint="Phone Number">
+                        android:layout_marginTop="8dp">
 
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/etContactPhone2"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:inputType="phone" />
+                            android:hint="Phone Number" />
                     </com.google.android.material.textfield.TextInputLayout>
-
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
@@ -159,14 +139,12 @@
                 android:id="@+id/btnSaveContacts"
                 android:layout_width="match_parent"
                 android:layout_height="64dp"
-                android:layout_marginTop="32dp"
-                android:layout_marginBottom="40dp"
-                android:text="Save Contacts"
-                android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
-                android:backgroundTint="#66BB6A"
+                android:text="SECURE SAVING"
+                android:textColor="@color/white"
+                android:textStyle="bold"
+                app:backgroundTint="@color/primary_green"
                 app:cornerRadius="16dp" />
 
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
-
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

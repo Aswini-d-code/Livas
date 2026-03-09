@@ -11,6 +11,7 @@
         android:layout_height="wrap_content">
 
         <LinearLayout
+            android:id="@+id/layoutRegister"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center_horizontal"
@@ -64,48 +65,24 @@
                     android:inputType="textPersonName" />
             </com.google.android.material.textfield.TextInputLayout>
 
-            <!-- Email Field -->
+            <!-- Phone Field (New for OTP) -->
             <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/etEmailLayout"
                 style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
                 app:boxStrokeColor="#66BB6A"
                 app:hintTextColor="#66BB6A"
-                app:startIconDrawable="@android:drawable/ic_dialog_email"
+                app:startIconDrawable="@android:drawable/ic_menu_call"
                 app:startIconTint="#66BB6A">
 
                 <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/etEmail"
+                    android:id="@+id/etPhone"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:hint="Email Address"
+                    android:hint="Phone Number (e.g. +91...)"
                     android:textColor="#1C1B1F"
-                    android:inputType="textEmailAddress" />
-            </com.google.android.material.textfield.TextInputLayout>
-
-            <!-- Password Field -->
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/etPasswordLayout"
-                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                app:boxStrokeColor="#66BB6A"
-                app:hintTextColor="#66BB6A"
-                app:passwordToggleEnabled="true"
-                app:passwordToggleTint="#66BB6A"
-                app:startIconDrawable="@android:drawable/ic_lock_idle_lock"
-                app:startIconTint="#66BB6A">
-
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/etPassword"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:hint="Password"
-                    android:textColor="#1C1B1F"
-                    android:inputType="textPassword" />
+                    android:inputType="phone" />
             </com.google.android.material.textfield.TextInputLayout>
 
             <!-- Register Button -->
@@ -114,7 +91,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="60dp"
                 android:layout_marginTop="32dp"
-                android:text="Sign Up"
+                android:text="Send OTP"
                 android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
                 android:backgroundTint="#66BB6A"
                 app:cornerRadius="16dp"
@@ -134,7 +111,76 @@
 
         </LinearLayout>
 
-        <!-- THE MISSING PROGRESS BAR (Fixes the Unresolved Reference) -->
+        <!-- OTP Verification Layout (Hidden by default) -->
+        <LinearLayout
+            android:id="@+id/layoutOtp"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_horizontal"
+            android:orientation="vertical"
+            android:padding="30dp"
+            android:visibility="gone">
+
+            <ImageView
+                android:layout_width="80dp"
+                android:layout_height="80dp"
+                android:layout_marginTop="20dp"
+                android:src="@android:drawable/ic_lock_lock"
+                app:tint="#66BB6A" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="Verify OTP"
+                android:textAppearance="@style/TextAppearance.Material3.HeadlineMedium"
+                android:textColor="#388E3C"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvOtpMessage"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="Enter the 6-digit code sent to you"
+                android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
+                android:textColor="#757575"
+                android:layout_marginBottom="32dp"
+                android:gravity="center"/>
+
+            <com.google.android.material.textfield.TextInputLayout
+                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:boxStrokeColor="#66BB6A"
+                app:hintTextColor="#66BB6A">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/etOtp"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="6-Digit Code"
+                    android:textColor="#1C1B1F"
+                    android:gravity="center"
+                    android:letterSpacing="0.2"
+                    android:inputType="number"
+                    android:maxLength="6" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnVerifyOtp"
+                android:layout_width="match_parent"
+                android:layout_height="60dp"
+                android:layout_marginTop="32dp"
+                android:text="Verify &amp; Register"
+                android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
+                android:backgroundTint="#66BB6A"
+                app:cornerRadius="16dp"
+                android:textColor="#FFFFFF" />
+
+        </LinearLayout>
+
+        <!-- PROGRESS BAR -->
         <ProgressBar
             android:id="@+id/progressBar"
             android:layout_width="wrap_content"
