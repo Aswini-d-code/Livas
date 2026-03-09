@@ -24,29 +24,28 @@
                 android:id="@+id/tvTripDate"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="May 12, 2024"
+                android:text="Accident Alert"
                 android:textSize="14sp"
                 android:textStyle="bold"
-                android:textColor="@color/text_primary"/>
+                android:textColor="@color/error_red"/>
 
             <TextView
                 android:id="@+id/tvTripStats"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="5.2 km • 42 km/h avg"
+                android:text="Location: 12.97, 77.59"
                 android:textSize="12sp"
                 android:textColor="@color/text_secondary"/>
         </LinearLayout>
 
         <TextView
-            android:id="@+id/tvTripScore"
+            android:id="@+id/tvHospitalStatus"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="98"
-            android:textSize="18sp"
+            android:text="Alert Sent"
+            android:textSize="12sp"
             android:textStyle="bold"
             android:textColor="@color/safety_high"
-            android:background="@drawable/bg_score_circle"
             android:gravity="center"
             android:padding="8dp"/>
 

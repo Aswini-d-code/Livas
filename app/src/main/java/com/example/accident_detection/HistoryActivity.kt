@@ -14,7 +14,16 @@ class HistoryActivity : AppCompatActivity() {
         binding = ActivityHistoryBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
+        setupToolbar()
         setupRecyclerView()
+    }
+
+    private fun setupToolbar() {
+        setSupportActionBar(binding.toolbarHistory)
+        supportActionBar?.setDisplayHomeAsUpEnabled(true)
+        binding.toolbarHistory.setNavigationOnClickListener {
+            finish()
+        }
     }
 
     private fun setupRecyclerView() {

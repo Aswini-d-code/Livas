@@ -1,15 +1,18 @@
 package com.example.accident_detection
 
+import android.Manifest
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import com.example.accident_detection.databinding.ActivitySettingsBinding
 import com.google.firebase.auth.ktx.auth
 import com.google.firebase.ktx.Firebase
 
 /**
  * Settings Screen: Professional Light Theme (Green, Silver, White).
- * Handles Profile management and Logout.
+ * Handles Profile management, Permissions visibility, and Logout.
  */
 class SettingsActivity : AppCompatActivity() {
 
@@ -22,6 +25,7 @@ class SettingsActivity : AppCompatActivity() {
 
         setupToolbar()
         setupClickListeners()
+        updatePermissionStatus()
 
         // Display current user email
         val user = Firebase.auth.currentUser
@@ -36,8 +40,22 @@ class SettingsActivity : AppCompatActivity() {
         }
     }
 
+    private fun updatePermissionStatus() {
+        val locationGranted = ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
+        val smsGranted = ContextCompat.checkSelfPermission(this, Manifest.permission.SEND_SMS) == PackageManager.PERMISSION_GRANTED
+        val phoneGranted = ContextCompat.checkSelfPermission(this, Manifest.permission.CALL_PHONE) == PackageManager.PERMISSION_GRANTED
+
+        binding.tvStatusLocation.text = if (locationGranted) "GRANTED" else "DENIED"
+        binding.tvStatusLocation.setTextColor(ContextCompat.getColor(this, if (locationGranted) R.color.safety_high else R.color.error_red))
+
+        binding.tvStatusSms.text = if (smsGranted) "GRANTED" else "DENIED"
+        binding.tvStatusSms.setTextColor(ContextCompat.getColor(this, if (smsGranted) R.color.safety_high else R.color.error_red))
+
+        binding.tvStatusPhone.text = if (phoneGranted) "GRANTED" else "DENIED"
+        binding.tvStatusPhone.setTextColor(ContextCompat.getColor(this, if (phoneGranted) R.color.safety_high else R.color.error_red))
+    }
+
     private fun setupClickListeners() {
-        // Updated to use the correct ID from activity_settings.xml
         binding.btnAddContact.setOnClickListener {
             startActivity(Intent(this, EmergencyContactActivity::class.java))
         }
@@ -49,5 +67,10 @@ class SettingsActivity : AppCompatActivity() {
             startActivity(intent)
             finish()
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        updatePermissionStatus()
     }
 }

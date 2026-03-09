@@ -33,21 +33,21 @@ class LocationService : Service(), SensorEventListener {
     private var suddenDeclineDetected = false
 
     // Thresholds
-    private val IMPACT_THRESHOLD = 15.0f // Increased for real accidents
+    private val IMPACT_THRESHOLD = 15.0f 
     private val SPEED_DROP_THRESHOLD = 8.0f
     private val DECEL_THRESHOLD = 10.0f
     
-    // Danger Zones (Hardcoded for demo, usually from backend)
     private val DANGER_ZONES = listOf(
-        Pair(12.9716, 77.5946), // Example Zone
+        Pair(12.9716, 77.5946), 
         Pair(13.0827, 80.2707)
     )
-    private val SPEED_LIMIT_DANGER_ZONE = 11.1f // ~40km/h
+    private val SPEED_LIMIT_DANGER_ZONE = 11.1f 
 
     companion object {
         const val ACTION_START = "ACTION_START"
         const val ACTION_STOP = "ACTION_STOP"
         const val ACTION_RESET_ALARM = "ACTION_RESET_ALARM"
+        const val ACTION_SPEED_UPDATE = "com.example.accident_detection.SPEED_UPDATE"
 
         const val NOTIFICATION_CHANNEL_ID = "location_service_channel"
         const val EMERGENCY_CHANNEL_ID = "emergency_alert_channel"
@@ -76,6 +76,13 @@ class LocationService : Service(), SensorEventListener {
                 result.lastLocation?.let {
                     currentLatitude = it.latitude
                     currentLongitude = it.longitude
+                    
+                    val intent = Intent(ACTION_SPEED_UPDATE)
+                    intent.putExtra("SPEED", it.speed * 3.6f) // m/s to km/h
+                    intent.putExtra("LAT", it.latitude)
+                    intent.putExtra("LON", it.longitude)
+                    sendBroadcast(intent)
+                    
                     checkSpeedAndZone(it)
                 }
             }
@@ -89,10 +96,13 @@ class LocationService : Service(), SensorEventListener {
             val manager = getSystemService(NotificationManager::class.java)
             
             val serviceChannel = NotificationChannel(NOTIFICATION_CHANNEL_ID, "Livas Monitoring", NotificationManager.IMPORTANCE_LOW)
+            
             val emergencyChannel = NotificationChannel(EMERGENCY_CHANNEL_ID, "Accident Alerts", NotificationManager.IMPORTANCE_HIGH).apply {
                 enableVibration(true)
                 setSound(RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM), null)
+                lockscreenVisibility = Notification.VISIBILITY_PUBLIC
             }
+            
             val warningChannel = NotificationChannel(WARNING_CHANNEL_ID, "Safety Warnings", NotificationManager.IMPORTANCE_HIGH).apply {
                 enableVibration(true)
             }
@@ -122,8 +132,8 @@ class LocationService : Service(), SensorEventListener {
     private fun startForegroundWithNotification() {
         val notification = NotificationCompat.Builder(this, NOTIFICATION_CHANNEL_ID)
             .setContentTitle("Livas Monitoring Active")
-            .setContentText("Detecting accidents and safe zones...")
-            .setSmallIcon(android.R.drawable.ic_menu_mylocation)
+            .setContentText("Protecting your journey...")
+            .setSmallIcon(R.drawable.ic_shield)
             .setOngoing(true)
             .build()
 
@@ -143,14 +153,12 @@ class LocationService : Service(), SensorEventListener {
     private fun checkSpeedAndZone(location: Location) {
         val currentSpeed = location.speed
         
-        // 1. Accident Logic: Speed Drop
         if (lastSpeed > 5f && (lastSpeed - currentSpeed) > SPEED_DROP_THRESHOLD) {
             speedDropDetected = true
             checkAccidentRule()
         }
         lastSpeed = currentSpeed
 
-        // 2. Danger Zone Logic
         for (zone in DANGER_ZONES) {
             val results = FloatArray(1)
             Location.distanceBetween(location.latitude, location.longitude, zone.first, zone.second, results)
@@ -194,7 +202,6 @@ class LocationService : Service(), SensorEventListener {
     private fun checkAccidentRule() {
         if (isAlarmActive) return
         
-        // Command: 2 out of 3 conditions must be met
         var count = 0
         if (speedDropDetected) count++
         if (impactDetected) count++
@@ -209,23 +216,34 @@ class LocationService : Service(), SensorEventListener {
 
     private fun triggerEmergencyCountdown() {
         val activityIntent = Intent(this, EmergencyCountdownActivity::class.java).apply {
-            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
             putExtra("LATITUDE", currentLatitude)
             putExtra("LONGITUDE", currentLongitude)
         }
+        
         val pendingIntent = PendingIntent.getActivity(this, 0, activityIntent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
 
+        // Using high priority and full screen intent to show outside the app even on lock screen
         val notification = NotificationCompat.Builder(this, EMERGENCY_CHANNEL_ID)
-            .setSmallIcon(android.R.drawable.stat_sys_warning)
-            .setContentTitle("⚠️ POSSIBLE ACCIDENT!")
-            .setContentText("Are you safe? 30s countdown started.")
+            .setSmallIcon(R.drawable.ic_sos)
+            .setContentTitle("⚠️ ACCIDENT DETECTED!")
+            .setContentText("Emergency alert starting. Tap to cancel.")
             .setPriority(NotificationCompat.PRIORITY_MAX)
+            .setCategory(NotificationCompat.CATEGORY_ALARM)
             .setFullScreenIntent(pendingIntent, true)
+            .setAutoCancel(false)
+            .setOngoing(true)
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .build()
 
         val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         nm.notify(EMERGENCY_NOTIFICATION_ID, notification)
-        try { startActivity(activityIntent) } catch (e: Exception) {}
+        
+        try {
+            startActivity(activityIntent)
+        } catch (e: Exception) {
+            Log.e(TAG, "Failed to start activity directly: ${e.message}")
+        }
     }
 
     private fun resetConditions() {
@@ -235,10 +253,12 @@ class LocationService : Service(), SensorEventListener {
     }
 
     private fun startLocationUpdates() {
-        val request = LocationRequest.Builder(Priority.PRIORITY_HIGH_ACCURACY, 3000).build()
+        val request = LocationRequest.Builder(Priority.PRIORITY_HIGH_ACCURACY, 2000).build()
         try {
             fusedLocationClient.requestLocationUpdates(request, locationCallback, Looper.getMainLooper())
-        } catch (e: SecurityException) {}
+        } catch (e: SecurityException) {
+            Log.e(TAG, "Location permission missing")
+        }
     }
 
     private fun stopLocationService() {

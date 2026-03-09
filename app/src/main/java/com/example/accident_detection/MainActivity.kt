@@ -1,8 +1,7 @@
 package com.example.accident_detection
 
 import android.Manifest
-import android.content.Context
-import android.content.Intent
+import android.content.*
 import android.content.pm.PackageManager
 import android.graphics.Color
 import android.os.Bundle
@@ -10,6 +9,7 @@ import android.view.View
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import androidx.localbroadcastmanager.content.LocalBroadcastManager
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.accident_detection.data.local.entities.TripLog
 import com.example.accident_detection.databinding.ActivityMainBinding
@@ -24,7 +24,6 @@ import org.osmdroid.util.GeoPoint
 import org.osmdroid.views.CustomZoomButtonsController
 import org.osmdroid.views.MapView
 import org.osmdroid.views.overlay.Marker
-import org.osmdroid.views.overlay.Polyline
 
 class MainActivity : AppCompatActivity() {
 
@@ -33,6 +32,15 @@ class MainActivity : AppCompatActivity() {
     private lateinit var lineChart: LineChart
     private val speedEntries = mutableListOf<Entry>()
     private val auth = FirebaseAuth.getInstance()
+
+    private val locationReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            val speed = intent?.getFloatExtra("SPEED", 0f) ?: 0f
+            val lat = intent?.getDoubleExtra("LAT", 0.0) ?: 0.0
+            val lon = intent?.getDoubleExtra("LON", 0.0) ?: 0.0
+            updateDashboard(speed, lat, lon)
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -54,6 +62,8 @@ class MainActivity : AppCompatActivity() {
             startActivity(Intent(this, LoginActivity::class.java))
             finish()
         }
+
+        LocalBroadcastManager.getInstance(this).registerReceiver(locationReceiver, IntentFilter(LocationService.ACTION_SPEED_UPDATE))
     }
 
     private fun setupToolbar() {
@@ -101,7 +111,6 @@ class MainActivity : AppCompatActivity() {
         lineChart.xAxis.setDrawGridLines(false)
         lineChart.axisLeft.setDrawGridLines(false)
         
-        // Initial empty data
         val dataSet = LineDataSet(speedEntries, "Speed")
         dataSet.color = ContextCompat.getColor(this, R.color.primary_green)
         dataSet.setDrawCircles(false)
@@ -112,14 +121,29 @@ class MainActivity : AppCompatActivity() {
         lineChart.invalidate()
     }
 
+    private fun updateDashboard(speed: Float, lat: Double, lon: Double) {
+        binding.tvCurrentSpeed.text = String.format("%.0f", speed)
+
+        val newEntry = Entry(speedEntries.size.toFloat(), speed)
+        speedEntries.add(newEntry)
+        if (speedEntries.size > 20) speedEntries.removeAt(0)
+        
+        val dataSet = LineDataSet(speedEntries, "Speed (km/h)")
+        dataSet.color = ContextCompat.getColor(this, R.color.primary_green)
+        dataSet.setDrawCircles(false)
+        dataSet.mode = LineDataSet.Mode.CUBIC_BEZIER
+        dataSet.lineWidth = 2f
+        lineChart.data = LineData(dataSet)
+        lineChart.invalidate()
+
+        val currentPoint = GeoPoint(lat, lon)
+        mapView.controller.setCenter(currentPoint)
+        mapView.overlays.filterIsInstance<Marker>().forEach { it.position = currentPoint }
+        mapView.invalidate()
+    }
+
     private fun setupRecentTrips() {
         binding.rvRecentTrips.layoutManager = LinearLayoutManager(this)
-        // Sample data for UI preview
-        val sampleTrips = listOf(
-            TripLog(userId = "1", startTime = System.currentTimeMillis(), distance = 12.5, safetyScore = 95),
-            TripLog(userId = "1", startTime = System.currentTimeMillis() - 86400000, distance = 8.2, safetyScore = 88)
-        )
-        // TripAdapter will be created next
     }
 
     private fun setupBottomNavigation() {
@@ -168,5 +192,10 @@ class MainActivity : AppCompatActivity() {
     override fun onPause() {
         super.onPause()
         mapView.onPause()
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        LocalBroadcastManager.getInstance(this).unregisterReceiver(locationReceiver)
     }
 }

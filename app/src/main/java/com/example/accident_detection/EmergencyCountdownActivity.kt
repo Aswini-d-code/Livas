@@ -6,6 +6,7 @@ import android.app.KeyguardManager
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.media.AudioAttributes
 import android.media.Ringtone
 import android.media.RingtoneManager
 import android.net.ConnectivityManager
@@ -17,18 +18,21 @@ import android.os.CountDownTimer
 import android.telephony.SmsManager
 import android.util.Log
 import android.view.WindowManager
-import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.lifecycleScope
+import com.example.accident_detection.api.AccidentRequestBody
+import com.example.accident_detection.api.NetworkModule
+import com.example.accident_detection.data.local.AppDatabase
+import com.example.accident_detection.data.local.entities.AccidentEvent
 import com.example.accident_detection.databinding.ActivityEmergencyCountdownBinding
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.Source
-import kotlinx.coroutines.*
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import org.json.JSONArray
-import org.json.JSONObject
-import java.net.HttpURLConnection
-import java.net.URL
 
 class EmergencyCountdownActivity : AppCompatActivity() {
 
@@ -37,8 +41,9 @@ class EmergencyCountdownActivity : AppCompatActivity() {
     private val auth = FirebaseAuth.getInstance()
     private var timer: CountDownTimer? = null
     private var ringtone: Ringtone? = null
-    private val scope = CoroutineScope(Dispatchers.Main + SupervisorJob())
-    private val BACKEND_URL = "https://accident-api-r53d.onrender.com"
+
+    private var lat: Double = 0.0
+    private var lon: Double = 0.0
 
     companion object {
         private const val TAG = "EmergencyCountdown"
@@ -51,15 +56,17 @@ class EmergencyCountdownActivity : AppCompatActivity() {
         binding = ActivityEmergencyCountdownBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
+        lat = intent.getDoubleExtra("LATITUDE", 0.0)
+        lon = intent.getDoubleExtra("LONGITUDE", 0.0)
+
         playAlarm()
         startTimer()
 
         binding.btnSafe.setOnClickListener { cancelEmergency() }
         binding.btnHelpNow.setOnClickListener {
-            Log.d(TAG, "Help Now clicked - manual trigger")
             stopAlarm()
             timer?.cancel()
-            triggerEmergencyAlerts()
+            executeFullyAutomaticAlerts(isTimerExpired = false)
         }
     }
 
@@ -86,6 +93,12 @@ class EmergencyCountdownActivity : AppCompatActivity() {
             val uri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
                 ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE)
             ringtone = RingtoneManager.getRingtone(this, uri)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                ringtone?.audioAttributes = AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_ALARM)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                    .build()
+            }
             ringtone?.play()
         } catch (e: Exception) { Log.e(TAG, "Alarm failed: ${e.message}") }
     }
@@ -108,7 +121,7 @@ class EmergencyCountdownActivity : AppCompatActivity() {
                 binding.tvTimer.text = "0"
                 binding.progressBar.progress = 0
                 stopAlarm()
-                triggerEmergencyAlerts()
+                executeFullyAutomaticAlerts(isTimerExpired = true)
             }
         }.start()
     }
@@ -122,77 +135,82 @@ class EmergencyCountdownActivity : AppCompatActivity() {
         finish()
     }
 
-    private fun triggerEmergencyAlerts() {
-        val lat = intent.getDoubleExtra("LATITUDE", 0.0)
-        val lon = intent.getDoubleExtra("LONGITUDE", 0.0)
-        Log.d(TAG, "Executing alerts for location: $lat, $lon")
-        dispatchAlerts(lat, lon)
-    }
+    private fun executeFullyAutomaticAlerts(isTimerExpired: Boolean) {
+        val routingLink = "https://www.google.com/maps/dir/?api=1&destination=$lat,$lon"
+        val status = if (isTimerExpired) "AUTOMATIC (NO RESPONSE)" else "MANUAL TRIGGER"
+        val userSms = "🚨 LIVAS EMERGENCY ($status)! Accident at live location. Routing: $routingLink"
 
-    private fun dispatchAlerts(lat: Double, lon: Double) {
-        val mapsLink = "https://maps.google.com/?q=$lat,$lon"
-        val smsMessage = "🚨 LIVAS EMERGENCY! Accident detected. Live location: $mapsLink"
-
-        // 1. Immediate Cloud Sync (Background)
         if (isOnline()) {
-            callBackend(lat, lon)
-            saveToFirestore(lat, lon)
+            reportToBackend(lat, lon)
         }
 
-        // 2. Critical Local Action: SMS & CALL
-        executeLocalAlerts(smsMessage)
+        sendSmsToContacts(userSms)
+        
+        if (isTimerExpired) {
+            sendSmsToAuthorities(lat, lon, routingLink)
+        }
+
+        saveAccidentToLocalHistory()
+
+        finishAndReset()
     }
 
-    private fun executeLocalAlerts(message: String) {
+    private fun reportToBackend(lat: Double, lon: Double) {
+        val user = auth.currentUser ?: return
+        lifecycleScope.launch(Dispatchers.IO) {
+            try {
+                val api = NetworkModule.getApi(this@EmergencyCountdownActivity)
+                val response = api.reportAccident(AccidentRequestBody(user.uid, user.displayName ?: "User", lat, lon))
+                if (response.isSuccessful) {
+                    response.body()?.accidentId?.let { api.triggerAlerts(it) }
+                }
+            } catch (e: Exception) { Log.e(TAG, "Backend failed") }
+        }
+    }
+
+    private fun sendSmsToContacts(message: String) {
         val user = auth.currentUser
         if (user != null) {
             db.collection("users").document(user.uid).get(Source.DEFAULT)
                 .addOnSuccessListener { doc ->
                     val contacts = doc.get("emergencyContacts") as? List<Map<String, Any>>
-                    if (!contacts.isNullOrEmpty()) {
-                        contacts.forEachIndexed { index, contact ->
-                            val phone = contact["phone"]?.toString() ?: ""
-                            if (phone.isNotEmpty()) {
-                                sendSMS(phone, message)
-                                if (index == 0) makeCall(phone)
-                            }
-                        }
-                    } else { fallbackToCachedAlerts(message) }
-                    finishAndReset()
-                }
-                .addOnFailureListener { fallbackToCachedAlerts(message) }
-        } else { fallbackToCachedAlerts(message) }
-    }
-
-    private fun fallbackToCachedAlerts(message: String) {
-        val json = getSharedPreferences("OfflineData", Context.MODE_PRIVATE).getString("cached_contacts", null)
-        if (json != null) {
-            try {
-                val array = JSONArray(json)
-                for (i in 0 until array.length()) {
-                    val phone = array.getJSONObject(i).optString("phone")
-                    if (phone.isNotEmpty()) {
-                        sendSMS(phone, message)
-                        if (i == 0) makeCall(phone)
+                    contacts?.take(2)?.forEach { contact ->
+                        val phone = contact["phone"]?.toString() ?: ""
+                        if (phone.isNotEmpty()) sendHardwareSms(phone, message)
                     }
                 }
-            } catch (e: Exception) { Log.e(TAG, "Offline alert failed: ${e.message}") }
-        }
-        finishAndReset()
+                .addOnFailureListener { sendSmsFromCache(message) }
+        } else { sendSmsFromCache(message) }
     }
 
-    private fun sendSMS(phone: String, msg: String) {
+    private fun sendSmsFromCache(message: String) {
+        val json = getSharedPreferences("OfflineData", Context.MODE_PRIVATE).getString("cached_contacts", null)
+        if (json != null) {
+            val array = JSONArray(json)
+            for (i in 0 until minOf(array.length(), 2)) {
+                val phone = array.getJSONObject(i).optString("phone")
+                if (phone.isNotEmpty()) sendHardwareSms(phone, message)
+            }
+        }
+    }
+
+    private fun sendSmsToAuthorities(lat: Double, lon: Double, routingLink: String) {
+        val hospitalMsg = "🚨 LIVAS ACCIDENT ALERT: Routing to victim: $routingLink. PLEASE REPLY 'YES' IF ADMITTED OR 'NO' IF NOT."
+        val policeMsg = "EMERGENCY: Accident reported at $lat, $lon. Routing: $routingLink"
+        
+        sendHardwareSms("8825597447", hospitalMsg) // Hospital Demo Number
+        sendHardwareSms("100", policeMsg)
+    }
+
+    private fun sendHardwareSms(phone: String, msg: String) {
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.SEND_SMS) == PackageManager.PERMISSION_GRANTED) {
             try {
-                val smsManager: SmsManager = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                    getSystemService(SmsManager::class.java)
-                } else { @Suppress("DEPRECATION") SmsManager.getDefault() }
-                smsManager.sendTextMessage(phone, null, msg, null, null)
-                Log.d(TAG, "SMS SUCCESS: Sent to $phone")
-            } catch (e: Exception) { Log.e(TAG, "SMS ERROR to $phone: ${e.message}") }
-        } else { Log.e(TAG, "SMS PERMISSION DENIED") }
+                val sms = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) getSystemService(SmsManager::class.java) else SmsManager.getDefault()
+                sms.sendTextMessage(phone, null, msg, null, null)
+            } catch (e: Exception) { Log.e(TAG, "SMS hardware failure") }
+        }
     }
-
+    
     @SuppressLint("MissingPermission")
     private fun makeCall(phone: String) {
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.CALL_PHONE) == PackageManager.PERMISSION_GRANTED) {
@@ -200,48 +218,27 @@ class EmergencyCountdownActivity : AppCompatActivity() {
                 val intent = Intent(Intent.ACTION_CALL, Uri.parse("tel:$phone"))
                 intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 startActivity(intent)
-                Log.d(TAG, "CALL SUCCESS: Initiated to $phone")
             } catch (e: Exception) { Log.e(TAG, "CALL ERROR to $phone: ${e.message}") }
-        } else { Log.e(TAG, "CALL PERMISSION DENIED") }
-    }
-
-    private fun callBackend(lat: Double, lon: Double) {
-        val user = auth.currentUser ?: return
-        scope.launch(Dispatchers.IO) {
-            try {
-                val payload = JSONObject().apply {
-                    put("userId", user.uid)
-                    put("name", user.displayName ?: "Livas User")
-                    put("latitude", lat)
-                    put("longitude", lon)
-                    put("timestamp", System.currentTimeMillis())
-                }
-                postJson("$BACKEND_URL/accident", payload)
-            } catch (e: Exception) { Log.e(TAG, "Backend sync failed") }
         }
     }
 
-    private fun postJson(urlString: String, payload: JSONObject): String {
-        val conn = (URL(urlString).openConnection() as HttpURLConnection).apply {
-            requestMethod = "POST"
-            setRequestProperty("Content-Type", "application/json")
-            doOutput = true
-            connectTimeout = 15_000
-        }
-        return try {
-            conn.outputStream.use { it.write(payload.toString().toByteArray()) }
-            conn.inputStream.bufferedReader().readText()
-        } finally { conn.disconnect() }
-    }
-
-    private fun saveToFirestore(lat: Double, lon: Double) {
+    private fun saveAccidentToLocalHistory() {
         val user = auth.currentUser ?: return
-        db.collection("emergency_triggers").add(hashMapOf(
-            "userId" to user.uid,
-            "latitude" to lat,
-            "longitude" to lon,
-            "timestamp" to com.google.firebase.Timestamp.now()
-        ))
+        lifecycleScope.launch(Dispatchers.IO) {
+            val dbLocal = AppDatabase.getDatabase(this@EmergencyCountdownActivity)
+            val event = AccidentEvent(
+                userId = user.uid,
+                timestamp = System.currentTimeMillis(),
+                latitude = lat,
+                longitude = lon,
+                speedAtImpact = 0f, // Placeholder
+                gForce = 0f, // Placeholder
+                hospitalStatus = "Alert Sent to Hospital"
+            )
+            dbLocal.tripDao().insertAccident(event)
+            
+            db.collection("history").add(event)
+        }
     }
 
     private fun isOnline(): Boolean {
@@ -255,12 +252,5 @@ class EmergencyCountdownActivity : AppCompatActivity() {
             action = LocationService.ACTION_RESET_ALARM
         })
         finish()
-    }
-
-    override fun onDestroy() {
-        super.onDestroy()
-        timer?.cancel()
-        stopAlarm()
-        scope.cancel()
     }
 }

@@ -16,7 +16,16 @@ class AnalyticsActivity : AppCompatActivity() {
         binding = ActivityAnalyticsBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
+        setupToolbar()
         setupCharts()
+    }
+
+    private fun setupToolbar() {
+        setSupportActionBar(binding.toolbarAnalytics)
+        supportActionBar?.setDisplayHomeAsUpEnabled(true)
+        binding.toolbarAnalytics.setNavigationOnClickListener {
+            finish()
+        }
     }
 
     private fun setupCharts() {
@@ -31,8 +40,5 @@ class AnalyticsActivity : AppCompatActivity() {
         val safetyDataSet = BarDataSet(safetyEntries, "Weekly Safety Score")
         binding.safetyBarChart.data = BarData(safetyDataSet)
         binding.safetyBarChart.invalidate()
-
-        // Setup Detailed Speed Line Chart (from last trip)
-        // Data would be passed from the database in a real scenario
     }
 }

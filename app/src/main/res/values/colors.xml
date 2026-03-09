@@ -1,30 +1,44 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Livas Light Theme: Green, Silver & White -->
+    <!-- Livas Theme Colors -->
     <color name="primary_green">#4CAF50</color>
-    <color name="primary_dark_green">#2E7D32</color>
+    <color name="primary_dark_green">#388E3C</color>
     <color name="primary_light_green">#E8F5E9</color>
     <color name="primary_container">#F1F8E9</color>
+    <color name="on_primary_container">#002107</color>
     
     <color name="secondary_silver">#CFD8DC</color>
     <color name="silver_light">#F5F7F7</color>
+    <color name="silver_dark">#78909C</color>
     
     <color name="white">#FFFFFF</color>
     <color name="black">#000000</color>
     <color name="background_white">#FFFFFF</color>
     <color name="background_light">#F9FBF9</color>
     <color name="card_bg">#FFFFFF</color>
+    <color name="surface_gray">#F5F5F5</color>
+    <color name="surface_light_gray">#F8F9FA</color>
     
     <!-- Text Colors -->
     <color name="text_primary">#2E7D32</color>
     <color name="text_secondary">#78909C</color>
     <color name="text_black">#333333</color>
+    <color name="text_gray">#49454F</color>
     <color name="dark_gray">#455A64</color>
     
     <!-- UI Elements -->
     <color name="outline_gray">#ECEFF1</color>
+    <color name="outline_medium">#79747E</color>
     
     <!-- Status Colors -->
     <color name="error_red">#E57373</color>
+    <color name="warning_orange">#FFB74D</color>
     <color name="safety_high">#4CAF50</color>
+
+    <!-- Legacy / System -->
+    <color name="purple_200">#FFBB86FC</color>
+    <color name="purple_500">#FF6200EE</color>
+    <color name="purple_700">#FF3700B3</color>
+    <color name="teal_200">#FF03DAC5</color>
+    <color name="teal_700">#FF018786</color>
 </resources>
