@@ -1,58 +1,28 @@
 package com.example.accident_detection.data.local
 
 import android.content.Context
-import androidx.room.*
+import androidx.room.Database
+import androidx.room.Room
+import androidx.room.RoomDatabase
 import com.example.accident_detection.data.local.entities.*
-
-@Dao
-interface TripDao {
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insertTrip(trip: TripLog): Long
-
-    @Query("SELECT * FROM trip_logs WHERE userId = :userId ORDER BY startTime DESC")
-    suspend fun getTrips(userId: String): List<TripLog>
-
-    @Query("SELECT * FROM trip_logs WHERE isSynced = 0")
-    suspend fun getUnsyncedTrips(): List<TripLog>
-
-    @Update
-    suspend fun updateTrip(trip: TripLog)
-
-    @Insert
-    suspend fun insertSpeedLog(speedLog: SpeedLog)
-
-    @Query("SELECT * FROM speed_logs WHERE isSynced = 0")
-    suspend fun getUnsyncedSpeedLogs(): List<SpeedLog>
-
-    @Update
-    suspend fun updateSpeedLog(speedLog: SpeedLog)
-
-    @Insert
-    suspend fun insertAccident(accident: AccidentEvent)
-
-    @Query("SELECT * FROM accident_events WHERE isSynced = 0")
-    suspend fun getUnsyncedAccidents(): List<AccidentEvent>
-
-    @Update
-    suspend fun updateAccident(accident: AccidentEvent)
-
-    @Insert
-    suspend fun insertWarning(warning: WarningAlert)
-
-    @Query("SELECT * FROM warning_alerts WHERE isSynced = 0")
-    suspend fun getUnsyncedWarnings(): List<WarningAlert>
-
-    @Update
-    suspend fun updateWarning(warning: WarningAlert)
-}
+import com.example.accident_detection.domain.model.AccidentReport
 
 @Database(
-    entities = [TripLog::class, SpeedLog::class, AccidentEvent::class, WarningAlert::class],
-    version = 1,
+    entities = [
+        AccidentReport::class,
+        TripLog::class,
+        SpeedLog::class,
+        AccidentEvent::class,
+        WarningAlert::class,
+        Contact::class
+    ],
+    version = 3,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
+    abstract fun accidentDao(): AccidentDao
     abstract fun tripDao(): TripDao
+    abstract fun contactDao(): ContactDao
 
     companion object {
         @Volatile
@@ -63,8 +33,10 @@ abstract class AppDatabase : RoomDatabase() {
                 val instance = Room.databaseBuilder(
                     context.applicationContext,
                     AppDatabase::class.java,
-                    "livas_database"
-                ).build()
+                    "accident_database"
+                )
+                    .fallbackToDestructiveMigration()
+                    .build()
                 INSTANCE = instance
                 instance
             }

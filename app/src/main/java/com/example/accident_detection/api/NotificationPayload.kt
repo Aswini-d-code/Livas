@@ -14,11 +14,11 @@ data class NotificationPayload(
     @SerializedName("userName")
     val userName: String? = null,
 
-    @SerializedName("latitude")
-    val latitude: Double? = null,
+    @SerializedName("lat")
+    val lat: Double? = null,
 
-    @SerializedName("longitude")
-    val longitude: Double? = null,
+    @SerializedName("lon")
+    val lon: Double? = null,
 
     @SerializedName("timestamp")
     val timestamp: Long = System.currentTimeMillis()

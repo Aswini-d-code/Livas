@@ -9,15 +9,15 @@ object EmergencyManager {
 
     fun triggerEmergency(
         context: Context,
-        latitude: Double,
-        longitude: Double,
+        lat: Double,
+        lon: Double,
         phoneNumber: String
     ) {
-        val locationLink = "https://maps.google.com/?q=$latitude,$longitude"
+        val locationLink = "https://maps.google.com/?q=$lat,$lon"
 
         // This will now find the function correctly
         if (NetworkUtils.isOnline(context)) {
-            sendOnlineAlert(context, latitude, longitude)
+            sendOnlineAlert(context, lat, lon)
         } else {
             sendOfflineSMS(context, phoneNumber, locationLink)
         }

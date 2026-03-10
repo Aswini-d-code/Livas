@@ -22,8 +22,8 @@ data class SpeedLog(
     val tripId: Long,
     val timestamp: Long,
     val speed: Float,
-    val latitude: Double,
-    val longitude: Double,
+    val lat: Double,
+    val lon: Double,
     val isSynced: Boolean = false
 )
 
@@ -32,8 +32,8 @@ data class AccidentEvent(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val userId: String,
     val timestamp: Long,
-    val latitude: Double,
-    val longitude: Double,
+    val lat: Double,
+    val lon: Double,
     val speedAtImpact: Float,
     val gForce: Float,
     val hospitalStatus: String = "Alert Sent", // "Pending", "Admitted", "Not Admitted"
@@ -46,7 +46,7 @@ data class WarningAlert(
     val userId: String,
     val timestamp: Long,
     val type: String,
-    val latitude: Double,
-    val longitude: Double,
+    val lat: Double,
+    val lon: Double,
     val isSynced: Boolean = false
 )

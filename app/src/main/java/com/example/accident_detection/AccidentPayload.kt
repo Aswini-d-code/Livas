@@ -13,11 +13,11 @@ data class AccidentPayload(
     @SerializedName("name")
     val name: String,
 
-    @SerializedName("latitude")
-    val latitude: Double?,
+    @SerializedName("lat")
+    val lat: Double?,
 
-    @SerializedName("longitude")
-    val longitude: Double?,
+    @SerializedName("lon")
+    val lon: Double?,
 
     @SerializedName("timestamp")
     val timestamp: Long = System.currentTimeMillis()

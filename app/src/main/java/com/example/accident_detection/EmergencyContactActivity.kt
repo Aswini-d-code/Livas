@@ -5,11 +5,17 @@ import android.os.Bundle
 import android.util.Log
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.lifecycleScope
+import com.example.accident_detection.data.local.AppDatabase
+import com.example.accident_detection.data.local.entities.Contact
 import com.example.accident_detection.databinding.ActivityEmergencyContactsBinding
 import com.google.firebase.auth.ktx.auth
 import com.google.firebase.firestore.SetOptions
 import com.google.firebase.firestore.ktx.firestore
 import com.google.firebase.ktx.Firebase
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -19,6 +25,7 @@ class EmergencyContactActivity : AppCompatActivity() {
 
     private val db = Firebase.firestore
     private val auth = Firebase.auth
+    private val appDatabase by lazy { AppDatabase.getDatabase(this) }
 
     private val TAG = "EmergencyContact"
 
@@ -154,24 +161,50 @@ class EmergencyContactActivity : AppCompatActivity() {
      * CACHE CONTACTS LOCALLY
      */
     private fun cacheContactsLocally(contacts: List<Map<String, String>>) {
-
+        // 1. Update SharedPreferences
         val prefs = getSharedPreferences("OfflineData", Context.MODE_PRIVATE)
-
         val jsonArray = JSONArray()
-
+        val phoneSet = mutableSetOf<String>()
+        
         contacts.forEach {
-
+            val name = it["name"] ?: "Unknown"
+            val phone = it["phone"] ?: ""
+            
             val obj = JSONObject()
-
-            obj.put("name", it["name"])
-            obj.put("phone", it["phone"])
-
+            obj.put("name", name)
+            obj.put("phone", phone)
             jsonArray.put(obj)
+            
+            if (phone.isNotEmpty()) {
+                phoneSet.add(phone)
+            }
         }
-
+        
         prefs.edit()
             .putString("cached_contacts", jsonArray.toString())
+            .putStringSet("cached_phones", phoneSet) // As required for offline fallback
             .apply()
+
+        // 2. Update Room Database (for EmergencyCountdownActivity)
+        lifecycleScope.launch(Dispatchers.IO) {
+            try {
+                val contactDao = appDatabase.contactDao()
+                contactDao.deleteAllContacts() // Clear existing contacts
+                contacts.forEach {
+                    contactDao.insertContact(Contact(
+                        name = it["name"] ?: "Unknown",
+                        phoneNumber = it["phone"] ?: ""
+                    ))
+                }
+                withContext(Dispatchers.Main) {
+                    Log.d(TAG, "Contacts successfully saved to Room database.")
+                }
+            } catch (e: Exception) {
+                withContext(Dispatchers.Main) {
+                    Log.e(TAG, "Failed to save contacts to Room: ${e.message}")
+                }
+            }
+        }
     }
 
     /**
